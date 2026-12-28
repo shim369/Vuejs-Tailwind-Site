@@ -1,56 +1,23 @@
-module.exports = {
-  //purge: [],
-  purge: ['./index.html', './src/**/*.{vue,js,ts,jsx,tsx}'],
-  darkMode: false, // or 'media' or 'class'
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ['./index.html', './src/**/*.{vue,js}'],
   theme: {
     extend: {
-      colors:{
-        seaBlue: '#1395ac',
-        skyBlue: '#094581',
+      colors: {
+        paper: '#f6f2ea',
+        ink: '#161412',
+        sea: '#1395ac',
+        aka: '#b8322a',
+        muted: '#6b645c',
+        night: '#22150e',
+        cream: '#f3e7d2',
       },
-      backgroundImage: {
-        'header-texture': "url('../images/bg_01-2.jpg')",
-        'footer-texture': "url('../images/bg_02-2.jpg')",
+      fontFamily: {
+        mincho: ['"Shippori Mincho"', 'serif'],
+        gothic: ['"Zen Kaku Gothic New"', 'sans-serif'],
+        logo: ['"Rammetto One"', 'sans-serif'],
       },
-      height: {
-        waveHight: '90px',
-        headerHight: '500px',
-        footerHight: '300px',
-      },
-      inset: {
-        '90': '90px',
-        '-90': '-90px',
-      }
-    }
-  },
-  variants: {
-    extend: {
     },
   },
-  plugins: [
-    function({ addUtilities }) {
-      const newUtilities = {
-        ".text-shadow": {
-          textShadow: "0px 2px 3px #ccc"
-        },
-        ".text-shadow-md": {
-          textShadow: "0px 3px 3px #ccc"
-        },
-        ".text-shadow-lg": {
-          textShadow: "0px 5px 3px #ccc"
-        },
-        ".text-shadow-xl": {
-          textShadow: "0px 7px 3px #ccc"
-        },
-        ".text-shadow-2xl": {
-          textShadow: "0px 10px 3px #ccc"
-        },
-        ".text-shadow-none": {
-          textShadow: "none"
-        }
-      };
-
-      addUtilities(newUtilities);
-    }
-  ],
+  plugins: [],
 }
