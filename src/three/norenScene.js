@@ -69,9 +69,9 @@ export function createNorenScene({ canvas, intro, els, photo, onState, fixedProg
   wall(18, DH, -(DW / 2 + 9), DY)
   wall(18, DH, DW / 2 + 9, DY)
   const wood = new MeshStandardMaterial({ color: '#4a3020', roughness: 0.6 })
-  const rod = new Mesh(new CylinderGeometry(0.075, 0.075, DW + 0.5, 20), wood)
+  const rod = new Mesh(new CylinderGeometry(0.075, 0.075, DW + 1.45, 20), wood)
   rod.rotation.z = Math.PI / 2
-  rod.position.set(0, DY + DH / 2 - 0.28, 0.42)
+  rod.position.set(0.475, DY + DH / 2 - 0.28, 0.42)
   scene.add(rod)
 
   // ---------- 店内 ----------
@@ -214,38 +214,47 @@ export function createNorenScene({ canvas, intro, els, photo, onState, fixedProg
   }
   nightImg.src = photo
 
-  // 赤提灯「めし」
-  const chochinTex = tex(1024, 512, (g, w, h) => {
+  const RIBS = 13, LAN_DROP = -1.05
+  // 赤提灯「めし」。暖簾の竿から吊るし、文字を正面（カメラ側）に向ける
+  const chochinTex = tex(2048, 1024, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, w, 0)
-    gr.addColorStop(0, '#7d1410'); gr.addColorStop(0.25, '#e2372a'); gr.addColorStop(0.5, '#7d1410')
-    gr.addColorStop(0.75, '#e2372a'); gr.addColorStop(1, '#7d1410')
+    gr.addColorStop(0, '#7d1410'); gr.addColorStop(0.25, '#e8402c'); gr.addColorStop(0.5, '#7d1410')
+    gr.addColorStop(0.75, '#e8402c'); gr.addColorStop(1, '#7d1410')
     g.fillStyle = gr
     g.fillRect(0, 0, w, h)
-    g.strokeStyle = 'rgba(0,0,0,.18)'
-    g.lineWidth = 4
-    for (let y = 20; y < h; y += 34) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke() }
-    g.fillStyle = '#1a0f0c'
+    g.fillStyle = '#140a08'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.font = "800 120px 'Shippori Mincho', serif"
-    for (const cx of [w * 0.25, w * 0.75]) { g.fillText('め', cx, h * 0.36); g.fillText('し', cx, h * 0.64) }
+    g.font = "800 330px 'Shippori Mincho', serif"
+    for (const cx of [w * 0.25, w * 0.75]) { g.fillText('め', cx, h * 0.33); g.fillText('し', cx, h * 0.67) }
+    // 竹ひごの影
+    g.fillStyle = 'rgba(60,5,0,.28)'
+    for (let i = 1; i < RIBS; i++) g.fillRect(0, (i / RIBS) * h - 3, w, 6)
   })
   const lantern = new Group()
   scene.add(lantern)
-  const lanBody = new Mesh(new SphereGeometry(0.42, 40, 24),
+  // ひごの間がふくらんだ樽形。phiStart を -90° にして u=0.25 の文字を +z（正面）に置く
+  const profile = Array.from({ length: RIBS * 6 + 1 }, (_, i) => {
+    const v = i / (RIBS * 6), y = v * 2 - 1
+    return new Vector2(0.25 + 0.21 * Math.pow(1 - y * y, 0.5) + 0.012 * Math.abs(Math.sin(v * RIBS * Math.PI)), y * 0.58)
+  })
+  const lanBody = new Mesh(new LatheGeometry(profile, 64, -Math.PI / 2),
     new MeshStandardMaterial({ map: chochinTex, emissiveMap: chochinTex, emissive: '#ffffff', emissiveIntensity: 0.75, roughness: 0.8 }))
-  lanBody.scale.y = 1.38
-  lanBody.rotation.y = -Math.PI / 2
+  lanBody.position.y = LAN_DROP
+  lanBody.rotation.y = -0.2
   lantern.add(lanBody)
-  for (const y of [0.56, -0.56]) {
-    const cap = new Mesh(new CylinderGeometry(0.24, 0.24, 0.1, 24), new MeshStandardMaterial({ color: '#1a1410', roughness: 0.5 }))
-    cap.position.y = y
+  const lanBlack = new MeshStandardMaterial({ color: '#1a1410', roughness: 0.5 })
+  for (const y of [0.6, -0.6]) {
+    const cap = new Mesh(new CylinderGeometry(0.27, 0.27, 0.1, 32), lanBlack)
+    cap.position.y = LAN_DROP + y
     lantern.add(cap)
   }
-  const cord = new Mesh(new CylinderGeometry(0.012, 0.012, 1.4, 6), new MeshStandardMaterial({ color: '#1a1410' }))
-  cord.position.y = 1.3
+  const cordLen = -LAN_DROP - 0.6
+  const cord = new Mesh(new CylinderGeometry(0.014, 0.014, cordLen, 6), lanBlack)
+  cord.position.y = -cordLen / 2
   lantern.add(cord)
-  lantern.position.set(DW / 2 + 0.92, DY + 1.0, 0.7)
+  // 原点は竿の高さ。ここを支点に揺れる
+  lantern.position.set(DW / 2 + 0.88, NTOP + 0.06, 0.82)
   const halo = new Sprite(new SpriteMaterial({
     map: tex(256, 256, (g, w) => {
       const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2)
@@ -257,10 +266,10 @@ export function createNorenScene({ canvas, intro, els, photo, onState, fixedProg
     transparent: true,
   }))
   halo.scale.set(2.6, 2.6, 1)
-  halo.position.set(0, 0, -0.05)
+  halo.position.set(0, LAN_DROP, -0.05)
   lantern.add(halo)
   const glow = new PointLight('#ff5a3a', 6, 4, 1.5)
-  glow.position.set(DW / 2 + 0.92, DY + 1.1, 1.3)
+  glow.position.set(DW / 2 + 0.88, NTOP + LAN_DROP, 1.7)
   scene.add(glow)
 
   // 2Dのシーサー（左が阿、右が吽）
@@ -325,7 +334,7 @@ export function createNorenScene({ canvas, intro, els, photo, onState, fixedProg
   }
 
   // 入口（暖簾・シーサー・提灯）を、見出しの横か下の空いた枠に収める
-  const CW = 6.7, CH = 4.6, ccx = 0.12, ccy = 0.05
+  const CW = 7.4, CH = 4.6, ccx = 0.2, ccy = 0.05
   const tv = Math.tan(MathUtils.degToRad(17.5))
   let bandCache = null
   function band() {
