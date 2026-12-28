@@ -7,6 +7,7 @@
 
 ```bash
 npm install
+cp .env.example .env  # 初回だけ
 npm run dev      # 開発サーバー
 npm run build    # dist/ に書き出し
 npm run preview  # 書き出したものを確認
@@ -20,7 +21,7 @@ Vue 3 + Vite + Tailwind CSS 4 + three.js
 
 - `address` / `hours` / `holiday`: `null` のあいだは「準備中」と表示
 - `dishes[].photo`: `null` のあいだは手描き風の仮イラスト（`art`）を表示。料理写真を `src/assets/images/dishes/` に置いて import し、`photo` に入れる
-- 地図は Google マップの埋め込み（APIキー不要）。`address` を入れると住所で、空のあいだは `mapQuery` で検索した地図を出します
+- 地図は Google マップの埋め込み（APIキー不要。`.env` の `VITE_GOOGLE_MAPS_API_KEY` を入れると公式の Maps Embed API に切り替わる）。`address` を入れると住所で、空のあいだは `mapQuery` で検索した地図を出します
 
 ## 構成
 

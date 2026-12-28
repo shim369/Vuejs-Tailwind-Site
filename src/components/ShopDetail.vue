@@ -64,8 +64,14 @@ const props = defineProps({
 
 const no = computed(() => String(props.index + 1).padStart(2, '0'))
 const query = computed(() => props.shop.address || props.shop.mapQuery)
-// Google マップの埋め込み（APIキー不要）
-const embedUrl = computed(() => `https://maps.google.com/maps?q=${encodeURIComponent(query.value)}&z=16&hl=ja&output=embed`)
+// Google マップの埋め込み。.env にキーがあれば公式の Maps Embed API、なければキー不要の埋め込みを使う
+const mapsKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY
+const embedUrl = computed(() => {
+  const q = encodeURIComponent(query.value)
+  return mapsKey
+    ? `https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(mapsKey)}&q=${q}&zoom=16&language=ja`
+    : `https://maps.google.com/maps?q=${q}&z=16&hl=ja&output=embed`
+})
 const openUrl = computed(() => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query.value)}`)
 const host = computed(() => new URL(props.shop.url).host.replace(/^www\./, ''))
 const hasPlaceholderDish = computed(() => props.shop.dishes.some((d) => !d.photo))
