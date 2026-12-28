@@ -1,6 +1,17 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@theme {
+  --color-paper: #f6f2ea;
+  --color-ink: #161412;
+  --color-sea: #1395ac;
+  --color-aka: #b8322a;
+  --color-muted: #6b645c;
+  --color-night: #22150e;
+  --color-cream: #f3e7d2;
+  --font-mincho: 'Shippori Mincho', serif;
+  --font-gothic: 'Zen Kaku Gothic New', sans-serif;
+  --font-logo: 'Rammetto One', sans-serif;
+}
 
 @font-face {
   font-family: 'Rammetto One';

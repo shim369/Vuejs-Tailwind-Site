@@ -12,7 +12,7 @@ npm run build    # dist/ に書き出し
 npm run preview  # 書き出したものを確認
 ```
 
-Vue 3 + Vite + Tailwind CSS 3 + three.js
+Vue 3 + Vite + Tailwind CSS 4 + three.js
 
 ## お店の情報を差し替える
 
