@@ -205,5 +205,10 @@ dd a {
   h2 {
     font-size: 38px;
   }
+  h3:has(small) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
 }
 </style>
