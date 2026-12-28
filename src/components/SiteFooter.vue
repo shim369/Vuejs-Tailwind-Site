@@ -1,7 +1,7 @@
 <template>
   <footer class="mt-20 border-t border-cream/10 py-10 text-[#b8a78f]">
     <div class="wrap">
-      <details class="credits" open>
+      <details class="credits">
         <summary>写真クレジット</summary>
         <p class="lead">
           料理の写真は Wikimedia Commons の自由ライセンスの写真で、各店の実際の料理ではなくイメージです。
