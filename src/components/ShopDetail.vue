@@ -7,7 +7,7 @@
       <h2>{{ shop.name }}</h2>
       <span class="tag">{{ shop.tag }}</span>
       <p>{{ shop.text }}</p>
-      <h3>料理<small v-if="hasPlaceholderDish">写真は仮のイメージです</small></h3>
+      <h3>料理<small>{{ hasPlaceholderDish ? '写真は仮のイメージです' : '写真は料理のイメージです（お店の料理ではありません）' }}</small></h3>
       <div class="dishes">
         <DishImage v-for="dish in shop.dishes" :key="dish.name" :dish="dish" />
       </div>
@@ -33,9 +33,16 @@
         <dd :class="{ tbd: !shop.hours }">{{ shop.hours || '準備中' }}</dd>
         <dt>定休日</dt>
         <dd :class="{ tbd: !shop.holiday }">{{ shop.holiday || '準備中' }}</dd>
+        <template v-if="shop.note">
+          <dt>メモ</dt>
+          <dd>{{ shop.note }}</dd>
+        </template>
         <dt>サイト</dt>
         <dd><a :href="shop.url" target="_blank" rel="noopener">{{ host }}</a></dd>
       </dl>
+      <p v-if="shop.sources?.length" class="sources">
+        2026年12月に{{ shop.sources.join('・') }}の掲載情報で確認。変わることがあるので、お出かけ前にお店へご確認ください。
+      </p>
       <a class="next" :href="next ? `#shop-${next.id}` : '#shops'">
         <span>{{ next ? '次のお店' : 'お店一覧へ' }}</span>
         <span>{{ next ? next.name : '戻る' }} {{ next ? '↓' : '↑' }}</span>
@@ -168,6 +175,12 @@ dd.tbd {
 dd a {
   color: #1395ac;
 }
+.sources {
+  margin-top: 10px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #8a8077;
+}
 .next {
   display: flex;
   justify-content: space-between;
@@ -191,6 +204,11 @@ dd a {
   }
   h2 {
     font-size: 38px;
+  }
+  h3:has(small) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
   }
 }
 </style>
