@@ -21,7 +21,7 @@ const lerp = (a, b, t) => a + (b - a) * t
  * @param {object} o
  * @param {HTMLCanvasElement} o.canvas
  * @param {HTMLElement} o.intro      スクロール区間（高さ 340vh）
- * @param {object} o.els             { hero, vh, issue, big, hint, cue } 見出しなどのDOM
+ * @param {object} o.els             { hero, vh, big, cue } 見出しなどのDOM
  * @param {string} o.photo           暖簾に使う写真のURL
  * @param {(s:{inside:boolean, shade:boolean}) => void} o.onState
  * @param {number|null} o.fixedProgress  確認用に進み具合を固定する（開発時の ?p=0.5 など）
@@ -331,16 +331,14 @@ export function createNorenScene({ canvas, intro, els, photo, onState, fixedProg
   function band() {
     if (bandCache) return bandCache
     const W = canvas.clientWidth, H = canvas.clientHeight
-    const big = els.big.getBoundingClientRect(), fs = parseFloat(getComputedStyle(els.big).fontSize)
-    const bigTop = big.top + fs * 0.05
-    const vh = els.vh.getBoundingClientRect(), hint = els.hint.getBoundingClientRect()
-    const iss = els.issue.getBoundingClientRect(), hintV = hint.height > hint.width
-    const headR = Math.max(vh.right, iss.width ? iss.right : 0)
-    const rMax = hintV ? hint.left - 12 : W - 8
-    const bMax = (hintV ? bigTop : Math.min(bigTop, hint.top)) - 12
+    // 登場アニメーション（transform）の影響を受けない offsetTop で測る
+    const fs = parseFloat(getComputedStyle(els.big).fontSize)
+    const vh = els.vh.getBoundingClientRect()
+    const rMax = W - 8
+    const bMax = els.big.offsetTop + fs * 0.05 - 20
     const cands = [
-      { l: headR + 14, r: rMax, t: 86, b: bMax },
-      { l: 8, r: rMax, t: vh.bottom + 10, b: bMax },
+      { l: vh.right + 24, r: rMax, t: 86, b: bMax },
+      { l: 8, r: rMax, t: els.vh.offsetTop + els.vh.offsetHeight + 10, b: bMax },
     ].map((c) => ({ w: Math.max(60, c.r - c.l), h: Math.max(60, c.b - c.t), cx: (c.l + c.r) / 2, cy: (c.t + c.b) / 2 }))
     const dOf = (c) => Math.max((CH * H) / (2 * tv * c.h), (CW * H) / (2 * tv * c.w))
     bandCache = dOf(cands[0]) <= dOf(cands[1]) ? cands[0] : cands[1]

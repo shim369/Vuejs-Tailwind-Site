@@ -8,8 +8,6 @@
       </div>
       <div ref="heroEl" class="hero">
         <h1 ref="vhEl" class="vh">今夜も、<br /><span>のれんを<em>掲げて</em>。</span></h1>
-        <p ref="issueEl" class="issue"><b>ISSUE 01</b><br />那覇の<br />がんばるお店<br />4軒</p>
-        <p ref="hintEl" class="hint">スクロールして、のれんをくぐる ↓</p>
         <p ref="bigEl" class="big" aria-hidden="true">OKI MESHI</p>
       </div>
       <p ref="cueEl" class="cue" aria-hidden="true">お店の情報 ↓</p>
@@ -27,8 +25,6 @@ const introEl = ref(null)
 const canvasEl = ref(null)
 const heroEl = ref(null)
 const vhEl = ref(null)
-const issueEl = ref(null)
-const hintEl = ref(null)
 const bigEl = ref(null)
 const cueEl = ref(null)
 const failed = ref(false)
@@ -47,8 +43,6 @@ onMounted(async () => {
       els: {
         hero: heroEl.value,
         vh: vhEl.value,
-        issue: issueEl.value,
-        hint: hintEl.value,
         big: bigEl.value,
         cue: cueEl.value,
       },
@@ -71,6 +65,9 @@ onBeforeUnmount(() => scene?.dispose())
 
 <style scoped>
 .intro {
+  /* 下の OKI MESHI は画面幅いっぱい。見出しはこの高さを除いた残りに収める */
+  --big: min(15.7vw, 30vh);
+  --vh-top: 110px;
   position: relative;
   height: 340vh;
 }
@@ -97,45 +94,36 @@ onBeforeUnmount(() => scene?.dispose())
 .vh {
   position: absolute;
   left: clamp(20px, 7vw, 110px);
-  top: 110px;
+  top: var(--vh-top);
   writing-mode: vertical-rl;
-  font: 800 clamp(34px, 4.3vw, 62px) / 1.55 'Shippori Mincho', serif;
+  /* 2行目（8文字 × 1.14em）が折り返さないよう、画面の高さからも文字サイズを決める */
+  font: 800 max(20px, min(5vw, 76px, (100vh - var(--vh-top) - var(--big) * 0.73 - 24px) / 9.12)) / 1.5 'Shippori Mincho', serif;
   letter-spacing: 0.14em;
+  white-space: nowrap;
+  animation: reveal-down 1.3s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+@keyframes reveal-down {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 -10% 0); }
+}
+@keyframes rise {
+  from { transform: translateY(75%); }
+  to { transform: none; }
 }
 .vh em {
   font-style: normal;
   color: #b8322a;
 }
-.issue {
-  position: absolute;
-  left: clamp(130px, 20vw, 290px);
-  top: 118px;
-  font: 500 12px / 1.9 'Zen Kaku Gothic New', sans-serif;
-  letter-spacing: 0.16em;
-  color: #55504a;
-}
-.issue b {
-  color: #1395ac;
-  font-weight: 700;
-}
-.hint {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(clamp(90px, min(17vw, 24vh), 250px) * 0.68 + 10px);
-  font: 500 12px 'Zen Kaku Gothic New', sans-serif;
-  letter-spacing: 0.3em;
-  color: #55504a;
-  white-space: nowrap;
-}
 .big {
   position: absolute;
-  left: -10px;
+  left: 0;
+  right: 0;
   bottom: -0.32em;
-  font: 400 clamp(90px, min(17vw, 24vh), 250px) / 1 'Rammetto One', sans-serif;
-  color: transparent;
-  -webkit-text-stroke: 1.5px #161412;
+  font: 400 var(--big) / 1 'Rammetto One', sans-serif;
+  text-align: center;
+  color: #b8322a;
   white-space: nowrap;
+  animation: rise 1.1s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .cue {
   position: absolute;
@@ -178,27 +166,21 @@ onBeforeUnmount(() => scene?.dispose())
   font: 800 40px 'Shippori Mincho', serif;
 }
 @media (max-width: 820px) {
-  .issue {
-    display: none;
+  .intro {
+    --vh-top: 84px;
   }
   .vh {
     left: 20px;
-    top: 84px;
-    font-size: clamp(28px, 8vw, 36px);
-    line-height: 1.5;
-    letter-spacing: 0.12em;
-  }
-  .hint {
-    bottom: calc(min(31vw, 20vh) * 0.7 + 10px);
-    font-size: 11px;
-    letter-spacing: 0.24em;
-  }
-  .big {
-    font-size: min(31vw, 20vh);
-    bottom: -0.3em;
+    font-size: min(9vw, 40px, 4.4vh);
   }
   .fallback {
     width: 70vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vh,
+  .big {
+    animation: none;
   }
 }
 </style>
