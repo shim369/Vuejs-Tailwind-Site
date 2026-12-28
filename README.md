@@ -1,34 +1,82 @@
 # Oki Meshi
 
-那覇でがんばる4軒の飲食店を応援する1ページのサイトです。
-最初の画面で写真の暖簾がスクロールに合わせてめくれ（Three.js）、店内に入ったあとは4店の料理・地図・店舗情報が続きます。
+**English** | [日本語](README.ja.md)
 
-## 動かし方
+A one-page site that supports four restaurants working hard in Naha, Okinawa, built with Vue 3, Vite, Tailwind CSS and three.js.
+Scroll to lift the noren (the curtain at a restaurant's door) and step inside, where each shop's food, map and opening hours are waiting. The page itself is in Japanese.
+
+![Top page: a noren printed with a photo of a restaurant at night, between two shisa, with a red lantern hanging from the rod](docs/screenshots/top.jpg)
+
+| Lifting the noren | Inside |
+| --- | --- |
+| ![The three panels of the noren curl up and show the bar behind them](docs/screenshots/open.jpg) | ![Inside: shelves of awamori bottles, with three illustrated dishes floating in front](docs/screenshots/inside.jpg) |
+
+![A shop's section: dishes, a photo of the shop, a map and shop information](docs/screenshots/shop.jpg)
+
+## Features
+
+- **A noren you walk through.** The curtain, lantern and room are a three.js scene, and the scroll position drives the camera.
+- **Four shops on one page.** Each has its dishes, a Google map, address, opening hours and closing days.
+- **Fits the screen.** The vertical headline and the 3D scene are sized to the window, on desktop and mobile.
+- **Fallbacks.** Without WebGL the noren is shown as a still image, and a dish photo that fails to load is replaced by an illustration.
+
+## Tech stack
+
+| | |
+| --- | --- |
+| Framework | Vue 3 |
+| Build tool | Vite 8 |
+| Styling | Tailwind CSS 4 / scoped CSS |
+| 3D | three.js |
+
+## Getting started
+
+You need Node.js 20.19+ or 22.12+.
 
 ```bash
 npm install
-cp .env.example .env  # 初回だけ
-npm run dev      # 開発サーバー
-npm run build    # dist/ に書き出し
-npm run preview  # 書き出したものを確認
+cp .env.example .env
+npm run dev            # http://localhost:5173
 ```
 
-Vue 3 + Vite + Tailwind CSS 4 + three.js
+| Variable | Meaning |
+| --- | --- |
+| `VITE_GOOGLE_MAPS_API_KEY` | Google Maps Embed API key. Optional: without it, the page uses the map embed that needs no key |
 
-## お店の情報を差し替える
+`.env` is not committed. `VITE_` variables are public in the browser, so restrict the key to your site's address and to the Maps Embed API.
 
-`src/data/shops.js` を書き換えます。
+## Commands
 
-- `address` / `hours` / `holiday`: `null` のあいだは「準備中」と表示
-- `dishes[].photo`: `null` のあいだは手描き風の仮イラスト（`art`）を表示。料理写真を `src/assets/images/dishes/` に置いて import し、`photo` に入れる
-- 地図は Google マップの埋め込み（APIキー不要。`.env` の `VITE_GOOGLE_MAPS_API_KEY` を入れると公式の Maps Embed API に切り替わる）。`address` を入れると住所で、空のあいだは `mapQuery` で検索した地図を出します
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Build for production into `dist/` |
+| `npm run preview` | Serve the production build |
 
-## 構成
+During development, add `?p=0.5` (0 to 1) to the URL to freeze the noren scene at that point.
 
-- `src/components/NorenIntro.vue` 暖簾の演出（見出し・OKI MESHI・スクロール区間）
-- `src/three/norenScene.js` Three.js のシーン（暖簾・提灯・シーサー・店内）
-- `src/components/ShopIndex.vue` 4店の一覧
-- `src/components/ShopDetail.vue` 各店の料理・地図・店舗情報
-- `src/three/dishArt.js` 料理の仮イラスト
+## Editing the shops
 
-開発中は `http://localhost:5173/?p=0.5` のように `p`（0〜1）を付けると、暖簾の演出をその位置で止めて確認できます。
+Everything about the shops is in `src/data/shops.js`.
+
+- `address`, `hours`, `holiday`: shown as 「準備中」 (coming soon) while `null`
+- `dishes[].photo`: the illustration named in `art` is shown while there is no photo
+- `mapQuery`: what the map searches for when there is no `address`
+
+## Project structure
+
+```
+src/components/NorenIntro.vue   opening section: headline and scroll area
+src/three/norenScene.js         3D scene: noren, lantern, shisa, room
+src/three/dishArt.js            illustrated dishes
+src/components/ShopIndex.vue    list of the four shops
+src/components/ShopDetail.vue   dishes, map and information for a shop
+src/data/shops.js               shop data and photo credits
+```
+
+## Data and photos
+
+Shop information was checked on the web in December 2026 and may have changed. Please check with the shop before you visit.
+
+The dish photos come from Wikimedia Commons under free licenses. They show the kind of dish, not the food served at these shops. Authors and licenses are listed under 「写真クレジット」 at the bottom of the page and in `src/data/shops.js`.
+Dish photos in the screenshot above, cropped: goya champuru by pelican and rafute by ayustety ([CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/)), Okinawa soba by Syced (CC0).
