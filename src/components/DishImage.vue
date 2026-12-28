@@ -1,21 +1,38 @@
 <template>
   <figure class="dish">
-    <img v-if="dish.photo" :src="dish.photo" :alt="dish.name" loading="lazy" />
+    <img
+      v-if="dish.photo && !failed"
+      :src="dish.photo"
+      :alt="`${dish.name}のイメージ写真`"
+      loading="lazy"
+      referrerpolicy="no-referrer"
+      @error="onError"
+    />
     <canvas v-else ref="canvasEl" width="512" height="512" role="img" :aria-label="`${dish.name}のイメージ`"></canvas>
     <figcaption>{{ dish.name }}</figcaption>
   </figure>
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { nextTick, onMounted, ref } from 'vue'
 import { drawDish } from '../three/dishArt'
 
 const props = defineProps({ dish: { type: Object, required: true } })
 const canvasEl = ref(null)
+// 写真が読み込めなかったときは手描き風イラストに切り替える
+const failed = ref(false)
 
-onMounted(() => {
+function draw() {
   if (canvasEl.value) drawDish(props.dish.art, canvasEl.value.getContext('2d'), 512)
-})
+}
+
+async function onError() {
+  failed.value = true
+  await nextTick()
+  draw()
+}
+
+onMounted(draw)
 </script>
 
 <style scoped>
