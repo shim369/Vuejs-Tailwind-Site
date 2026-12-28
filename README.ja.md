@@ -2,6 +2,8 @@
 
 [English](README.md) | **日本語**
 
+**▶ デモ: https://vuejs-tailwind-site.vercel.app**
+
 那覇でがんばる4軒の飲食店を応援する、1ページのサイトです。Vue 3・Vite・Tailwind CSS・three.js で作りました。
 スクロールすると暖簾が上がって店内に入り、その先に各店の料理・地図・営業時間が続きます。
 

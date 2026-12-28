@@ -2,6 +2,8 @@
 
 **English** | [日本語](README.ja.md)
 
+**▶ Demo: https://vuejs-tailwind-site.vercel.app**
+
 A one-page site that supports four restaurants working hard in Naha, Okinawa, built with Vue 3, Vite, Tailwind CSS and three.js.
 Scroll to lift the noren (the curtain at a restaurant's door) and step inside, where each shop's food, map and opening hours are waiting. The page itself is in Japanese.
 
