@@ -69,9 +69,9 @@ export function createNorenScene({ canvas, intro, els, photo, onState, fixedProg
   wall(18, DH, -(DW / 2 + 9), DY)
   wall(18, DH, DW / 2 + 9, DY)
   const wood = new MeshStandardMaterial({ color: '#4a3020', roughness: 0.6 })
-  const rod = new Mesh(new CylinderGeometry(0.075, 0.075, DW + 1.45, 20), wood)
+  const rod = new Mesh(new CylinderGeometry(0.075, 0.075, DW + 2.4, 20), wood)
   rod.rotation.z = Math.PI / 2
-  rod.position.set(0.475, DY + DH / 2 - 0.28, 0.42)
+  rod.position.set(0, DY + DH / 2 - 0.28, 0.42)
   scene.add(rod)
 
   // ---------- 店内 ----------
